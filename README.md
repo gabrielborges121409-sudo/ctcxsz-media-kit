@@ -2,10 +2,11 @@
 
 ## Atualização automática de seguidores
 
-O total exibido no site é consultado pelas APIs oficiais do YouTube, Twitch e X
+O total exibido no site é consultado pelas APIs oficiais do YouTube e da Twitch
 por meio da função serverless `api/followers.js`. O navegador consulta essa
 função ao abrir a página e a cada 5 minutos. A resposta é armazenada em cache
-por 5 minutos no Vercel.
+por 5 minutos no Vercel. O X continua como link social, mas sua API não entra na
+soma porque o acesso atual retornou HTTP 402.
 
 Configure estas variáveis em **Vercel → projeto → Settings → Environment
 Variables**, para o ambiente **Production**:
@@ -17,7 +18,6 @@ Variables**, para o ambiente **Production**:
 | `TWITCH_CLIENT_SECRET` | Client Secret do mesmo aplicativo. Mantenha como Secret no Vercel. |
 | `TWITCH_REDIRECT_URI` | Use exatamente `https://ctcxsz-media-kit.vercel.app/api/twitch/callback` e cadastre a mesma URL no aplicativo Twitch. |
 | `TWITCH_SETUP_SECRET` | Crie uma senha aleatória forte para proteger a página de configuração da Twitch. Apague esta variável do Vercel depois de conectar o canal. |
-| `X_API_BEARER_TOKEN` | Bearer token de um projeto de desenvolvedor X com acesso de leitura aos dados públicos da conta. O acesso à API do X pode depender do plano. |
 | `UPSTASH_REDIS_REST_URL` e `UPSTASH_REDIS_REST_TOKEN` | Crie um banco Redis no Upstash e conecte-o ao projeto Vercel; use o endpoint HTTPS REST e o token de acesso do banco. Ele armazena os tokens OAuth da Twitch e as renovações. |
 
 ### Conectar a Twitch uma vez
@@ -53,7 +53,7 @@ Consulte a documentação oficial do
 [Display API](https://developers.tiktok.com/doc/display-api-get-started-introduction/)
 e do [endpoint de informações do usuário](https://developers.tiktok.com/doc/tiktok-api-v2-get-user-info/).
 Não será usado scraping; até a integração ser aprovada e autorizada, a soma
-continua limitada a YouTube, Twitch e X.
+continua limitada a YouTube e Twitch.
 
 O comando abaixo serve apenas os arquivos estáticos; ele não executa a função
 serverless nem o callback. Para testar localmente, use o Vercel CLI com as

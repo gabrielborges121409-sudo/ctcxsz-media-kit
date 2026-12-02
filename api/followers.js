@@ -5,7 +5,6 @@ const REQUIRED_ENV = [
   'TWITCH_CLIENT_ID',
   'TWITCH_CLIENT_SECRET',
   'TWITCH_REDIRECT_URI',
-  'X_API_BEARER_TOKEN',
   'UPSTASH_REDIS_REST_URL',
   'UPSTASH_REDIS_REST_TOKEN',
 ];
@@ -89,18 +88,6 @@ const getTwitchFollowers = async () => {
   return requireCount(followers.total, 'Twitch');
 };
 
-const getXFollowers = async () => {
-  const url = new URL('https://api.x.com/2/users/by/username/Ctcxszzz');
-  url.searchParams.set('user.fields', 'public_metrics');
-
-  const data = await requestJson(url, 'X', {
-    headers: {
-      Authorization: `Bearer ${process.env.X_API_BEARER_TOKEN}`,
-    },
-  });
-  return requireCount(data.data?.public_metrics?.followers_count, 'X');
-};
-
 module.exports = async (req, res) => {
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');
@@ -116,16 +103,15 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const [youtube, twitch, x] = await Promise.all([
+    const [youtube, twitch] = await Promise.all([
       getYouTubeFollowers(),
       getTwitchFollowers(),
-      getXFollowers(),
     ]);
 
     res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
     return res.status(200).json({
-      total: youtube + twitch + x,
-      platforms: { youtube, twitch, x },
+      total: youtube + twitch,
+      platforms: { youtube, twitch },
       updatedAt: new Date().toISOString(),
     });
   } catch (error) {

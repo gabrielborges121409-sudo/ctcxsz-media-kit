@@ -284,10 +284,10 @@ document.addEventListener('DOMContentLoaded', () => {
           !Number.isSafeInteger(data.total) ||
           data.total < 0 ||
           !data.platforms ||
-          !['youtube', 'twitch', 'x'].every(platform =>
+          !['youtube', 'twitch'].every(platform =>
             Number.isSafeInteger(data.platforms[platform]) && data.platforms[platform] >= 0
           ) ||
-          data.total !== data.platforms.youtube + data.platforms.twitch + data.platforms.x ||
+          data.total !== data.platforms.youtube + data.platforms.twitch ||
           typeof data.updatedAt !== 'string' ||
           Number.isNaN(Date.parse(data.updatedAt))
         ) {
@@ -297,7 +297,7 @@ document.addEventListener('DOMContentLoaded', () => {
         followerTotal.textContent = new Intl.NumberFormat('pt-BR').format(data.total);
         followerTotal.title = `Atualizado em ${new Date(data.updatedAt).toLocaleString('pt-BR')}`;
         followerTotal.setAttribute('aria-busy', 'false');
-        followerStatus.textContent = 'YouTube + Twitch + X · dados atualizados automaticamente';
+        followerStatus.textContent = 'YouTube + Twitch · dados atualizados automaticamente';
         hasFollowerCount = true;
       } catch (error) {
         console.error('Não foi possível atualizar o total de seguidores:', error);
