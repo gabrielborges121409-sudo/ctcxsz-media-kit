@@ -34,6 +34,16 @@ Não coloque segredos no HTML/JavaScript nem os envie em mensagens. Se faltar
 uma credencial ou uma API estiver indisponível, o total aparece como
 indisponível em vez de mostrar um número desatualizado como atual.
 
+### Média de visualizações dos últimos 30 dias
+
+A função `api/views.js` calcula a média de visualizações por conteúdo público
+publicado no YouTube ou clipe criado na Twitch nos últimos 30 dias. No YouTube,
+inclui todos os uploads (Shorts e vídeos normais), pois a API usada não os
+classifica com segurança. A média combina cada vídeo e cada clipe como um item;
+o card é atualizado a cada 5 minutos, independentemente do total de seguidores.
+O TikTok poderá entrar depois da aprovação da API e da autorização do dono do
+perfil.
+
 ### Preparar a API do TikTok
 
 O perfil `@ctcxsz_` já tem link e ícone no site, mas o TikTok ainda não faz
@@ -42,7 +52,7 @@ necessário:
 
 1. Criar/configurar um aplicativo no [TikTok for Developers](https://developers.tiktok.com/).
 2. Solicitar aprovação para Login Kit e TikTok API, incluindo o escopo
-   `user.info.stats`.
+   `user.info.stats` para seguidores e `video.list` para consultar vídeos e views.
 3. O dono do perfil `@ctcxsz_` autorizar o aplicativo pela tela OAuth. Ser
    moderador ou ter o link do perfil não substitui essa autorização.
 4. Depois da aprovação, configurar as credenciais no Vercel e implementar o
@@ -53,7 +63,7 @@ Consulte a documentação oficial do
 [Display API](https://developers.tiktok.com/doc/display-api-get-started-introduction/)
 e do [endpoint de informações do usuário](https://developers.tiktok.com/doc/tiktok-api-v2-get-user-info/).
 Não será usado scraping; até a integração ser aprovada e autorizada, a soma
-continua limitada a YouTube e Twitch.
+de seguidores e a média de views usam YouTube e Twitch.
 
 O comando abaixo serve apenas os arquivos estáticos; ele não executa a função
 serverless nem o callback. Para testar localmente, use o Vercel CLI com as

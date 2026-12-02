@@ -317,4 +317,79 @@ document.addEventListener('DOMContentLoaded', () => {
     window.setInterval(updateFollowerTotal, 5 * 60 * 1000);
   }
 
+  const viewsAverage = document.getElementById('viewsAverage');
+  const viewsStatus = document.getElementById('viewsStatus');
+
+  if (viewsAverage && viewsStatus) {
+    let hasViewsAverage = false;
+
+    const updateViewsAverage = async () => {
+      try {
+        const response = await fetch('/api/views', { cache: 'no-store' });
+        if (response.status === 503) throw new Error('CONFIGURATION_MISSING');
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+        const data = await response.json();
+        const youtube = data.platforms?.youtube;
+        const twitch = data.platforms?.twitch;
+        const totalViews = youtube?.totalViews + twitch?.totalViews;
+        const averageIsValid = data.contentCount === 0
+          ? data.averageViews === null
+          : Number.isSafeInteger(data.averageViews) &&
+            data.averageViews >= 0 &&
+            data.averageViews === Math.round(totalViews / data.contentCount);
+
+        if (
+          !Number.isSafeInteger(data.contentCount) ||
+          data.contentCount < 0 ||
+          !youtube ||
+          !Number.isSafeInteger(youtube.videos) ||
+          youtube.videos < 0 ||
+          !Number.isSafeInteger(youtube.totalViews) ||
+          youtube.totalViews < 0 ||
+          !twitch ||
+          !Number.isSafeInteger(twitch.clips) ||
+          twitch.clips < 0 ||
+          !Number.isSafeInteger(twitch.totalViews) ||
+          twitch.totalViews < 0 ||
+          !Number.isSafeInteger(totalViews) ||
+          data.contentCount !== youtube.videos + twitch.clips ||
+          !averageIsValid ||
+          data.periodDays !== 30 ||
+          typeof data.updatedAt !== 'string' ||
+          Number.isNaN(Date.parse(data.updatedAt))
+        ) {
+          throw new Error('Resposta inválida da média de visualizações');
+        }
+
+        if (data.averageViews === null) {
+          viewsAverage.textContent = '—';
+          viewsStatus.textContent = 'Nenhum vídeo ou clipe publicado nos últimos 30 dias.';
+        } else {
+          viewsAverage.textContent = new Intl.NumberFormat('pt-BR').format(data.averageViews);
+          viewsStatus.textContent =
+            `${youtube.videos} vídeos no YouTube + ${twitch.clips} clipes na Twitch · últimos 30 dias`;
+          viewsAverage.title = `Atualizado em ${new Date(data.updatedAt).toLocaleString('pt-BR')}`;
+        }
+
+        viewsAverage.setAttribute('aria-busy', 'false');
+        hasViewsAverage = true;
+      } catch (error) {
+        console.error('Não foi possível atualizar a média de visualizações:', error);
+        if (!hasViewsAverage) {
+          viewsAverage.textContent = 'Indisponível';
+          viewsAverage.setAttribute('aria-busy', 'false');
+          viewsStatus.textContent = error.message === 'CONFIGURATION_MISSING'
+            ? 'Configure as credenciais das APIs no servidor para exibir a média.'
+            : 'Não foi possível consultar os vídeos e clipes agora; tente novamente em alguns minutos.';
+        } else {
+          viewsStatus.textContent = 'Falha ao atualizar; exibindo a última média carregada.';
+        }
+      }
+    };
+
+    void updateViewsAverage();
+    window.setInterval(updateViewsAverage, 5 * 60 * 1000);
+  }
+
 });
