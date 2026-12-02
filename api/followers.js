@@ -1,8 +1,13 @@
+const { getTwitchAccessToken } = require('../lib/twitch-oauth');
+
 const REQUIRED_ENV = [
   'YOUTUBE_API_KEY',
   'TWITCH_CLIENT_ID',
-  'TWITCH_ACCESS_TOKEN',
+  'TWITCH_CLIENT_SECRET',
+  'TWITCH_REDIRECT_URI',
   'X_API_BEARER_TOKEN',
+  'UPSTASH_REDIS_REST_URL',
+  'UPSTASH_REDIS_REST_TOKEN',
 ];
 
 const requestJson = async (url, platform, options = {}) => {
@@ -59,9 +64,10 @@ const getYouTubeFollowers = async () => {
 };
 
 const getTwitchFollowers = async () => {
+  const accessToken = await getTwitchAccessToken();
   const headers = {
     'Client-Id': process.env.TWITCH_CLIENT_ID,
-    Authorization: `Bearer ${process.env.TWITCH_ACCESS_TOKEN}`,
+    Authorization: `Bearer ${accessToken}`,
   };
   const users = await requestJson(
     'https://api.twitch.tv/helix/users?login=ctcxsz',

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conectar Twitch | ctcxsz</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; box-sizing: border-box; background: #090b12; color: #eef0f7; font: 16px system-ui, sans-serif; }
+    main { width: min(100%, 480px); padding: 28px; border: 1px solid #252b3a; border-radius: 16px; background: #111522; }
+    h1 { margin-top: 0; }
+    p { color: #b7bfd2; line-height: 1.55; }
+    label { display: block; margin: 24px 0 8px; }
+    input, button { width: 100%; box-sizing: border-box; padding: 12px; border-radius: 8px; font: inherit; }
+    input { border: 1px solid #424b62; background: #090b12; color: #fff; }
+    button { margin-top: 12px; border: 0; background: #00d9f5; color: #061017; font-weight: 700; cursor: pointer; }
+    #status { min-height: 1.5em; color: #00d9f5; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Conectar Twitch</h1>
+    <p>Esta configuração é só para o administrador do site. Digite o segredo de configuração salvo como <code>TWITCH_SETUP_SECRET</code> no Vercel. Ele não será salvo nesta página.</p>
+    <form id="twitchSetupForm">
+      <label for="setupSecret">Segredo de configuração</label>
+      <input id="setupSecret" type="password" autocomplete="off" required>
+      <button type="submit">Continuar para a Twitch</button>
+    </form>
+    <p id="status" role="status" aria-live="polite"></p>
+  </main>
+  <script>
+    const form = document.getElementById('twitchSetupForm');
+    const secretInput = document.getElementById('setupSecret');
+    const status = document.getElementById('status');
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const secret = secretInput.value;
+      secretInput.value = '';
+      status.textContent = 'Iniciando autorização...';
+
+      try {
+        const response = await fetch('/api/twitch/auth', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${secret}` },
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Não foi possível iniciar a autorização.');
+        window.location.assign(result.authorizeUrl);
+      } catch (error) {
+        status.textContent = error.message;
+      }
+    });
+  </script>
+</body>
+</html>
