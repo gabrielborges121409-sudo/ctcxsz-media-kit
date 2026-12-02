@@ -264,4 +264,57 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // =========================================================================
+  // 9. ATUALIZAÇÃO DO TOTAL DE SEGUIDORES
+  // =========================================================================
+  const followerTotal = document.getElementById('followerTotal');
+  const followerStatus = document.getElementById('followerStatus');
+
+  if (followerTotal && followerStatus) {
+    let hasFollowerCount = false;
+
+    const updateFollowerTotal = async () => {
+      try {
+        const response = await fetch('/api/followers', { cache: 'no-store' });
+        if (response.status === 503) throw new Error('CONFIGURATION_MISSING');
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+        const data = await response.json();
+        if (
+          !Number.isSafeInteger(data.total) ||
+          data.total < 0 ||
+          !data.platforms ||
+          !['youtube', 'twitch', 'x'].every(platform =>
+            Number.isSafeInteger(data.platforms[platform]) && data.platforms[platform] >= 0
+          ) ||
+          data.total !== data.platforms.youtube + data.platforms.twitch + data.platforms.x ||
+          typeof data.updatedAt !== 'string' ||
+          Number.isNaN(Date.parse(data.updatedAt))
+        ) {
+          throw new Error('Resposta inválida da API de seguidores');
+        }
+
+        followerTotal.textContent = new Intl.NumberFormat('pt-BR').format(data.total);
+        followerTotal.title = `Atualizado em ${new Date(data.updatedAt).toLocaleString('pt-BR')}`;
+        followerTotal.setAttribute('aria-busy', 'false');
+        followerStatus.textContent = 'YouTube + Twitch + X · dados atualizados automaticamente';
+        hasFollowerCount = true;
+      } catch (error) {
+        console.error('Não foi possível atualizar o total de seguidores:', error);
+        if (!hasFollowerCount) {
+          followerTotal.textContent = 'Indisponível';
+          followerTotal.setAttribute('aria-busy', 'false');
+          followerStatus.textContent = error.message === 'CONFIGURATION_MISSING'
+            ? 'Configure as credenciais das APIs no servidor para exibir os dados.'
+            : 'Não foi possível consultar as plataformas agora; tente novamente em alguns minutos.';
+        } else {
+          followerStatus.textContent = 'Falha ao atualizar; exibindo o último valor carregado.';
+        }
+      }
+    };
+
+    void updateFollowerTotal();
+    window.setInterval(updateFollowerTotal, 5 * 60 * 1000);
+  }
+
 });
