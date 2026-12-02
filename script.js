@@ -168,7 +168,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // =========================================================================
   // 6. FADE-IN DE ENTRADA DAS SEÇÕES (IntersectionObserver)
   // =========================================================================
-  const fadeTargets = document.querySelectorAll('.metric-card, .clip-card, .setup-card, .cta-box, .earnings-clean-card, .org-card');
+  const fadeTargets = document.querySelectorAll('.metric-card, .setup-card, .cta-box, .earnings-clean-card, .org-card');
 
   if ('IntersectionObserver' in window) {
     // Define estado inicial invisível via JS (evita flash sem CSS extra)
